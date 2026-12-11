@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# Build & Runtime Outputs
+dist/
+.output/
+.nitro/
+.vinxi/
+.tanstack/
+.vercel/
+build/
+
+# Generated route tree (regenerated on build/dev)
+src/routeTree.gen.ts
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
