@@ -28,8 +28,8 @@ function FindGroomPage() {
           </h1>
           <p className="text-sm text-slate-600">
             {lang === 'bn'
-              ? 'শুধুমাত্র অনুমোদিত ও ২১+ পাত্রদের গোপনীয়তা-সুরক্ষিত সংক্ষিপ্ত প্রিভিউ।'
-              : 'Public-safe, anonymized summaries of moderated 21+ Muslim groom biodatas in Bangladesh.'}
+              ? 'অনুমোদিত পাত্রদের গোপনীয়তা-সুরক্ষিত সংক্ষিপ্ত প্রিভিউ।'
+              : 'Public-safe, anonymized summaries of moderated Muslim groom biodatas in Bangladesh.'}
           </p>
         </div>
 

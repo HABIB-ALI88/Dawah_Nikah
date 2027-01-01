@@ -26,7 +26,10 @@ export function getPublicEnv() {
       (typeof process !== 'undefined' ? process.env.SUPABASE_URL : undefined),
     VITE_SUPABASE_ANON_KEY:
       import.meta.env.VITE_SUPABASE_ANON_KEY ??
-      (typeof process !== 'undefined' ? process.env.SUPABASE_ANON_KEY : undefined),
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+      (typeof process !== 'undefined'
+        ? (process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY)
+        : undefined),
     VITE_APP_URL:
       import.meta.env.VITE_APP_URL ??
       (typeof process !== 'undefined' ? process.env.APP_URL : undefined),
@@ -58,7 +61,11 @@ export function getServerEnv() {
 
   const supabaseUrl = parsed.data.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? ''
   const supabaseAnonKey =
-    parsed.data.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? ''
+    parsed.data.SUPABASE_ANON_KEY ??
+    process.env.SUPABASE_PUBLISHABLE_KEY ??
+    process.env.VITE_SUPABASE_ANON_KEY ??
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+    ''
 
   return {
     supabaseUrl,

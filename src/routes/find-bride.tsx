@@ -28,8 +28,8 @@ function FindBridePage() {
           </h1>
           <p className="text-sm text-slate-600">
             {lang === 'bn'
-              ? 'শুধুমাত্র অনুমোদিত ও ১৮+ পাত্রীদের গোপনীয়তা-সুরক্ষিত সংক্ষিপ্ত প্রিভিউ।'
-              : 'Public-safe, anonymized summaries of moderated 18+ Muslim bride biodatas in Bangladesh.'}
+              ? 'অনুমোদিত পাত্রীদের গোপনীয়তা-সুরক্ষিত সংক্ষিপ্ত প্রিভিউ।'
+              : 'Public-safe, anonymized summaries of moderated Muslim bride biodatas in Bangladesh.'}
           </p>
         </div>
 
