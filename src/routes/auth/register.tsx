@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { FieldWrapper, Input, Select } from '@/components/ui/Input'
 import { registerUserFn } from '@/features/auth/server'
-import { useLanguage } from '@/lib/i18n/context'
+import { formatUserError } from '@/lib/validation/errors'
+import { registerSchema } from '@/lib/validation/schemas'
 
 export const Route = createFileRoute('/auth/register')({
   beforeLoad: ({ context }) => {
@@ -19,7 +20,6 @@ export const Route = createFileRoute('/auth/register')({
 
 function RegisterPage() {
   const navigate = useNavigate()
-  const { lang } = useLanguage()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -36,35 +36,37 @@ function RegisterPage() {
     setError('')
     setSuccessMsg('')
 
-    if (!isMuslimAttested || !isBangladeshEligible || !acceptedTerms) {
-      setError('All eligibility attestations and legal terms must be accepted.')
+    const clientCheck = registerSchema.safeParse({
+      email,
+      password,
+      intendedRole,
+      isMuslimAttested,
+      isBangladeshEligible,
+      acceptedTerms,
+      preferredLanguage: 'bn',
+    })
+
+    if (!clientCheck.success) {
+      setError(formatUserError(clientCheck.error))
       return
     }
 
     setLoading(true)
     try {
       const res = await registerUserFn({
-        data: {
-          email,
-          password,
-          intendedRole,
-          isMuslimAttested: true,
-          isBangladeshEligible: true,
-          acceptedTerms: true,
-          preferredLanguage: lang,
-        },
+        data: clientCheck.data,
       })
 
       if (res.needsEmailConfirmation) {
         setSuccessMsg(
-          'Registration successful! Please check your email inbox to verify your email address before signing in.',
+          'নিবন্ধন সফল হয়েছে! লগইন করার আগে অনুগ্রহ করে আপনার ইমেইল ইনবক্স চেক করে ইমেইল যাচাই করুন।',
         )
       } else {
         await navigate({ to: '/onboarding' })
         window.location.reload()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
+      setError(formatUserError(err, 'নিবন্ধন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'))
     } finally {
       setLoading(false)
     }
@@ -83,10 +85,10 @@ function RegisterPage() {
           <CardContent className="space-y-5 p-7">
             <div className="space-y-1">
               <h1 className="text-2xl font-bold text-[#102C4E]">
-                Create Free Account
+                বিনামূল্যে অ্যাকাউন্ট তৈরি করুন
               </h1>
               <p className="text-sm text-slate-600">
-                100% free Muslim matrimony for Bangladesh. Zero fees, strict privacy.
+                বাংলাদেশের মুসলিমদের জন্য ১০০% বিনামূল্যে, গোপনীয়তা-সুরক্ষিত বিবাহ প্ল্যাটফর্ম।
               </p>
             </div>
 
@@ -94,18 +96,18 @@ function RegisterPage() {
             {successMsg && <Alert tone="success">{successMsg}</Alert>}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <FieldWrapper label="I am registering as" htmlFor="reg-role" required>
+              <FieldWrapper label="আপনি কোন ভূমিকায় নিবন্ধন করছেন" htmlFor="reg-role" required>
                 <Select
                   id="reg-role"
                   value={intendedRole}
                   onChange={(e) => setIntendedRole(e.target.value as 'candidate' | 'guardian')}
                 >
-                  <option value="candidate">Candidate (Bride / Groom seeking Nikah)</option>
-                  <option value="guardian">Guardian / Wali (Parent or Family Representative)</option>
+                  <option value="candidate">পাত্র / পাত্রী (নিজের জন্য)</option>
+                  <option value="guardian">অভিভাবক / ওয়ালি (পরিবারের সদস্যের জন্য)</option>
                 </Select>
               </FieldWrapper>
 
-              <FieldWrapper label="Email Address" htmlFor="reg-email" required>
+              <FieldWrapper label="ইমেইল ঠিকানা" htmlFor="reg-email" required>
                 <Input
                   id="reg-email"
                   type="email"
@@ -117,9 +119,9 @@ function RegisterPage() {
               </FieldWrapper>
 
               <FieldWrapper
-                label="Password"
+                label="পাসওয়ার্ড"
                 htmlFor="reg-password"
-                hint="Minimum 10 characters with uppercase, lowercase, and a number."
+                hint="কমপক্ষে ১০ অক্ষর: একটি বড় হাতের অক্ষর (A-Z), একটি ছোট হাতের অক্ষর (a-z) এবং একটি সংখ্যা (0-9) থাকতে হবে।"
                 required
               >
                 <Input
@@ -141,7 +143,7 @@ function RegisterPage() {
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#174A83]"
                   />
                   <span>
-                    I attest that this account is strictly for lawful <strong>Muslim matrimony (Nikah)</strong>.
+                    আমি নিশ্চিত করছি যে এই অ্যাকাউন্টটি শুধুমাত্র বৈধ <strong>ইসলামী বিবাহ (নিকাহ)</strong>-এর উদ্দেশ্যে।
                   </span>
                 </label>
 
@@ -153,7 +155,7 @@ function RegisterPage() {
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#174A83]"
                   />
                   <span>
-                    I confirm Bangladesh eligibility and legal marriage age (<strong>Groom 21+, Bride 18+</strong>). No underage registrations are permitted.
+                    আমি বাংলাদেশের নাগরিক/বাসিন্দা এবং বিবাহের আইনি বয়স (<strong>পাত্র ২১+, পাত্রী ১৮+</strong>) পূর্ণ করেছি।
                   </span>
                 </label>
 
@@ -165,28 +167,28 @@ function RegisterPage() {
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#174A83]"
                   />
                   <span>
-                    I accept the{' '}
+                    আমি{' '}
                     <Link to="/privacy" className="font-semibold text-[#174A83] underline">
-                      Privacy Policy
+                      গোপনীয়তা নীতি
                     </Link>{' '}
-                    and{' '}
+                    এবং{' '}
                     <Link to="/terms" className="font-semibold text-[#174A83] underline">
-                      Terms & Conditions
-                    </Link>
-                    .
+                      শর্তাবলী
+                    </Link>{' '}
+                    মেনে নিচ্ছি।
                   </span>
                 </label>
               </div>
 
               <Button type="submit" loading={loading} className="w-full">
-                Create Free Account
+                বিনামূল্যে নিবন্ধন করুন
               </Button>
             </form>
 
             <p className="text-center text-sm text-slate-600">
-              Already registered?{' '}
+              ইতিমধ্যেই অ্যাকাউন্ট আছে?{' '}
               <Link to="/auth/login" className="font-semibold text-[#174A83] hover:underline">
-                Sign In
+                লগইন করুন
               </Link>
             </p>
           </CardContent>

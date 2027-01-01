@@ -1,17 +1,14 @@
-import { ShieldCheck } from 'lucide-react'
 import { useLanguage } from '@/lib/i18n/context'
 
 export function BrandLogo({ inverted = false }: { inverted?: boolean }) {
   const { t } = useLanguage()
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span
-        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-          inverted ? 'bg-[#EAF3FC] text-[#102C4E]' : 'bg-[#174A83] text-white'
-        }`}
-      >
-        <ShieldCheck className="h-5 w-5" />
-      </span>
+      <img
+        src="/assest/logo.png"
+        alt={t.brandName}
+        className="h-9 w-auto shrink-0 rounded-lg object-contain"
+      />
       <span className="flex flex-col leading-tight">
         <span
           className={`text-base font-bold tracking-tight ${
@@ -21,11 +18,11 @@ export function BrandLogo({ inverted = false }: { inverted?: boolean }) {
           {t.brandName}
         </span>
         <span
-          className={`text-[10px] font-medium uppercase tracking-wider ${
+          className={`text-[10px] font-medium tracking-wider ${
             inverted ? 'text-[#EAF3FC]/80' : 'text-[#2867A8]'
           }`}
         >
-          Bangladesh • Free
+          বাংলাদেশ • বিনামূল্যে
         </span>
       </span>
     </span>

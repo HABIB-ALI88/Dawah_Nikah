@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import type { LanguageCode } from '@/lib/types/database'
 import { getTranslations } from './translations'
 
@@ -11,42 +11,20 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 export function LanguageProvider({
-  initialLang = 'en',
   children,
 }: {
   initialLang?: LanguageCode
   children: ReactNode
 }) {
-  const [lang, setLangState] = useState<LanguageCode>(initialLang)
+  const lang: LanguageCode = 'bn'
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('dn_lang')
-      if (saved === 'bn' || saved === 'en') {
-        setLangState(saved)
-      }
-    } catch {
-      // ignore
-    }
+    document.documentElement.lang = 'bn'
+    document.documentElement.dataset.lang = 'bn'
   }, [])
 
-  useEffect(() => {
-    document.documentElement.lang = lang
-    document.documentElement.dataset.lang = lang
-  }, [lang])
-
-  const setLang = (next: LanguageCode) => {
-    setLangState(next)
-    try {
-      window.localStorage.setItem('dn_lang', next)
-      document.cookie = `dn_lang=${next}; path=/; max-age=31536000; SameSite=Lax`
-    } catch {
-      // ignore
-    }
-  }
-
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: getTranslations(lang) }}>
+    <LanguageContext.Provider value={{ lang, setLang: () => {}, t: getTranslations('bn') }}>
       {children}
     </LanguageContext.Provider>
   )
@@ -56,9 +34,9 @@ export function useLanguage() {
   const ctx = useContext(LanguageContext)
   if (!ctx) {
     return {
-      lang: 'en' as LanguageCode,
+      lang: 'bn' as LanguageCode,
       setLang: () => {},
-      t: getTranslations('en'),
+      t: getTranslations('bn'),
     }
   }
   return ctx

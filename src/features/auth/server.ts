@@ -5,6 +5,7 @@ import { getPublicEnv, getServerEnv } from '@/lib/env'
 import { getSupabaseServerClient } from '@/lib/supabase/server'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 import { enforceRateLimit, verifyTurnstileToken } from '@/lib/security/rate-limit'
+import { formatUserError } from '@/lib/validation/errors'
 import { loginSchema, registerSchema } from '@/lib/validation/schemas'
 import type { AccountRecord, ProfileRecord } from '@/lib/types/database'
 
@@ -93,7 +94,13 @@ export const getAuthContextFn = createServerFn({ method: 'GET' }).handler(
 )
 
 export const registerUserFn = createServerFn({ method: 'POST' })
-  .validator((input: unknown) => registerSchema.parse(input))
+  .validator((input: unknown) => {
+    const parsed = registerSchema.safeParse(input)
+    if (!parsed.success) {
+      throw new Error(formatUserError(parsed.error))
+    }
+    return parsed.data
+  })
   .handler(async ({ data }) => {
     await enforceRateLimit({
       bucketKey: `register:${data.email.toLowerCase()}`,
@@ -124,7 +131,7 @@ export const registerUserFn = createServerFn({ method: 'POST' })
     })
 
     if (error) {
-      throw new Error(error.message)
+      throw new Error(formatUserError(error.message))
     }
 
     return {

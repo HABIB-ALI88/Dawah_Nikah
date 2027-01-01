@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatUserError } from '@/lib/validation/errors'
 import {
   biodataSchema,
   computeAgeDhaka,
@@ -113,5 +114,28 @@ describe('Bangladesh Legal Marriage Age & Validation Rules', () => {
       acceptedTerms: true,
     })
     expect(missingAttestation.success).toBe(false)
+  })
+
+  it('formats raw Zod JSON error strings into user-friendly messages', () => {
+    const rawJson = JSON.stringify([
+      {
+        validation: 'regex',
+        code: 'invalid_string',
+        message: 'Password must contain an uppercase letter',
+        path: ['password'],
+      },
+      {
+        validation: 'regex',
+        code: 'invalid_string',
+        message: 'Password must contain a lowercase letter',
+        path: ['password'],
+      },
+    ])
+
+    const formatted = formatUserError(new Error(rawJson))
+    expect(formatted).toBe(
+      'Password must contain an uppercase letter • Password must contain a lowercase letter',
+    )
+    expect(formatted).not.toContain('"code"')
   })
 })

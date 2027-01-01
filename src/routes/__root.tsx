@@ -35,12 +35,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       { name: 'theme-color', content: '#174A83' },
       {
-        title: 'Dawah Nikah — Free Privacy-First Muslim Matrimony for Bangladesh',
+        title: 'দাওয়াহ নিকাহ — বাংলাদেশের মুসলিমদের জন্য বিনামূল্যে বিবাহ প্ল্যাটফর্ম',
       },
       {
         name: 'description',
         content:
-          'Dawah Nikah is a 100% free, guardian-assisted, privacy-first Muslim matrimonial platform exclusively for Bangladesh (proposed initiative under Dawah Movement).',
+          'দাওয়াহ নিকাহ বাংলাদেশের মুসলিম পরিবারসমূহের জন্য সম্পূর্ণ বিনামূল্যে, অভিভাবক-সহায়িত ও গোপনীয়তা-সুরক্ষিত বিবাহ প্ল্যাটফর্ম।',
       },
     ],
     links: [
@@ -55,7 +55,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootComponent() {
-  const { auth } = Route.useRouteContext()
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -80,7 +79,7 @@ function RootComponent() {
   return (
     <RootDocument>
       <QueryClientProvider client={queryClient}>
-        <LanguageProvider initialLang={auth.account?.preferred_language ?? 'en'}>
+        <LanguageProvider initialLang="bn">
           <Outlet />
         </LanguageProvider>
       </QueryClientProvider>
@@ -90,7 +89,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="bn" data-lang="bn">
       <head>
         <HeadContent />
       </head>

@@ -6,16 +6,16 @@ import { LanguageProvider } from '@/lib/i18n/context'
 import { Alert } from '@/components/ui/Alert'
 
 describe('UI Components & Brand Compliance', () => {
-  it('renders Dawah Nikah brand logo and proposed initiative banner', () => {
+  it('renders Dawah Nikah brand logo and proposed initiative banner in Bangla', () => {
     render(
-      <LanguageProvider initialLang="en">
+      <LanguageProvider initialLang="bn">
         <InitiativeBanner />
         <BrandLogo />
       </LanguageProvider>,
     )
 
-    expect(screen.getByText(/Proposed initiative under Dawah Movement/i)).toBeInTheDocument()
-    expect(screen.getByText('Dawah Nikah')).toBeInTheDocument()
+    expect(screen.getByText(/দাওয়াহ মুভমেন্ট-এর প্রস্তাবিত উদ্যোগ/)).toBeInTheDocument()
+    expect(screen.getByText('দাওয়াহ নিকাহ')).toBeInTheDocument()
   })
 
   it('renders Bengali initiative banner when language is bn', () => {
